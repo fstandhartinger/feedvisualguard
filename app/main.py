@@ -56,7 +56,7 @@ def lang_of(req):
     return 'de' if req.url.path.startswith('/de') or req.headers.get('x-lang') == 'de' else 'en'
 def ip_of(req): return (req.headers.get('x-forwarded-for', '').split(',')[-1].strip() or (req.client.host if req.client else '?'))
 def internal(req): return hmac.compare_digest(req.cookies.get('fvg_internal', ''), INTERNAL)
-BOT = re.compile(r'bot|crawl|spider|slurp|preview|curl|wget|python|httpx|headless|lighthouse|monitor|probe|scan', re.I)
+BOT = re.compile(r'bot|crawl|spider|slurp|preview|curl|wget|python|httpx|headless|lighthouse|monitor|probe|scan|internal|quality-check', re.I)
 
 def count(req, event, page=''):
     if internal(req) or BOT.search(req.headers.get('user-agent') or 'bot'): return

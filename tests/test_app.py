@@ -125,7 +125,7 @@ def test_paid_flow(c, monkeypatch):
 def test_funnel_excludes_bots_and_internal(c):
     n = lambda: sum(r['n'] for r in db.q("SELECT n FROM funnel WHERE event='visit' AND page='/'")) ; a = n()
     c.get('/'); assert n() == a + 1
-    c.get('/', headers={'user-agent': 'Googlebot'}); assert n() == a + 1
+    for ua in ('Googlebot', 'Mozilla/5.0 internal', 'FeedVisualGuard-independent-quality-check/2'): c.get('/', headers={'user-agent': ua}); assert n() == a + 1
     assert c.get('/internal/wrong').status_code == 404
     c.get('/', headers={'cookie': 'fvg_internal=' + 'i' * 32}); assert n() == a + 1
 
