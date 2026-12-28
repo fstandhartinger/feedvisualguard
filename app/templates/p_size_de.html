@@ -1,0 +1,7 @@
+{% extends 'article.html' %}{% block body %}
+<h2>Was sich am 31. Januar 2027 ändert</h2>
+<p>Google kündigt Bildgrößen von „at least 500 x 500 pixels for all products beginning January 31, 2027“ an, also mindestens 500 × 500 px für alle Produkte. Nachzulesen in der <a href="{{ src }}">Spezifikation zu image_link</a>.</p>
+<div class="tablewrap"><table><thead><tr><th>Anforderung</th><th>Wert</th></tr></thead><tbody><tr><td><strong>Minimum für alle Produkte</strong></td><td>500 × 500 px</td></tr><tr><td><strong>Empfohlen</strong></td><td>Etwa 1500 × 1500 px oder mehr</td></tr><tr><td><strong>Maximum</strong></td><td>64 Megapixel und 16 MB</td></tr><tr><td><strong>Formate</strong></td><td>JPEG, PNG, WebP, GIF, BMP, TIFF</td></tr><tr><td><strong>Produkt im Bild</strong></td><td>75 bis 90 %</td></tr></tbody></table></div>
+<h2>So bereiten Sie sich vor</h2>
+<ol><li><strong>Messen.</strong> Fügen Sie oben Ihren Feed ein. Wir lesen die echte Pixelgröße aus den Bilddateien.</li><li><strong>Zuerst die Adresse prüfen.</strong> Viele Shops verlinken ein Vorschaubild, obwohl eine größere Datei vorhanden ist. Achten Sie auf Zusätze wie <code>_300x300</code> oder <code>?width=400</code>.</li><li><strong>Originale anfordern.</strong> Fragen Sie Ihre Lieferanten jetzt nach den fehlenden Fotos.</li><li><strong>Neue Bilder mitprüfen.</strong> Der nächste Lieferantenexport kann wieder kleine Dateien enthalten.</li></ol>
+{% endblock %}

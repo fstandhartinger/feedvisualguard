@@ -1,0 +1,8 @@
+<section class="wrap block" id="pricing"><h2>{{ 'Den ganzen Feed prüfen und im Blick behalten' if de else 'Check the whole feed and keep watching it' }}</h2>
+<p class="lead">{{ 'Jeden Tag kommen neue Bilder dazu. Der Monitor prüft neue und geänderte Bilder und meldet Probleme per E-Mail.' if de else 'New images arrive every day. The monitor checks new and changed images and emails you when something needs fixing.' }}</p>
+<div class="plans">
+{% for k,pl in plans.items() %}<article class="plan{{ ' main' if k == 'shop' }}"><h3>{{ {'shop':'Shop','agency':'Agentur' if de else 'Agency'}[k] }}</h3>
+<p class="price"><b>{{ pl.eur }} €</b> {{ 'pro Monat, zzgl. USt.' if de else 'per month, plus VAT' }}</p>
+<ul><li>{{ ('{:,}'.format(pl.images).replace(',', '.') ~ ' Bilder pro Monat') if de else ('{:,}'.format(pl.images) ~ ' images per month') }}</li><li>{{ ('Bis zu ' if de else 'Up to ') ~ pl.feeds }} Feeds: XML, CSV, TSV{{ ' oder' if de else ' or' }} Shopify</li><li>{{ 'Prüfung täglich oder wöchentlich, E-Mail-Report' if de else 'Daily or weekly checks with an email report' }}</li><li>{{ 'Ergebnisliste mit CSV-Export' if de else 'Result list with CSV export' }}</li></ul>
+<a class="btn{{ '' if k == 'shop' else ' ghost' }}" rel="nofollow" href="/checkout/{{ k }}?lang={{ lang }}">{{ ('Shop-Tarif starten' if k == 'shop' else 'Agentur-Tarif starten') if de else ('Start Shop plan' if k == 'shop' else 'Start Agency plan') }}</a></article>{% endfor %}
+</div><p class="hint">{{ 'Für Unternehmen. Monatlich kündbar. Unveränderte Bilder zählen nur einmal.' if de else 'For businesses. Cancel any month. Unchanged images count only once.' }}</p></section>

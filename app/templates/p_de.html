@@ -1,0 +1,9 @@
+{% extends 'article.html' %}{% block body %}
+<h2>Warum Google Produktbilder ablehnt</h2>
+<p>Das Hauptbild soll den Artikel zeigen und sonst nichts. Google nennt in den <a href="{{ src }}?hl=de">Bildanforderungen</a> unter anderem diese Fehler:</p>
+<div class="tablewrap"><table><thead><tr><th>Fehler</th><th>Lösung</th></tr></thead><tbody><tr><td><strong>Werbetext:</strong> „Sale“, „Gratis Versand“, „Jetzt kaufen“</td><td>Originalfoto verwenden, Angebot in <code>sale_price</code> oder <code>shipping</code> angeben</td></tr><tr><td><strong>Siegel, Badges und Logos</strong>, die nicht zum Produkt gehören</td><td>Aus dem Bild entfernen und auf der Produktseite zeigen</td></tr><tr><td><strong>Wasserzeichen</strong> von Fotografen oder Bildagenturen</td><td>Saubere Version anfordern</td></tr><tr><td><strong>Zu kleine Bilder</strong></td><td>Ab 31. Januar 2027 mindestens <a href="/de/google-shopping-bildgroesse-500x500">500 × 500 px</a></td></tr><tr><td><strong>Platzhalter</strong> wie „Bild folgt“</td><td>Echtes Foto ergänzen oder Artikel aus dem Feed nehmen</td></tr><tr><td><strong>Rahmen</strong> aus der Shop-Vorlage</td><td>Abschneiden und neu exportieren</td></tr></tbody></table></div>
+<h2>Bild abgelehnt? So gehen Sie vor</h2>
+<ol><li>Laden Sie das beanstandete Bild oben hoch. Der Test nennt den wahrscheinlichen Grund.</li><li>Speichern Sie das korrigierte Foto unter neuem Dateinamen und aktualisieren Sie <code>image_link</code>.</li><li>Laden Sie den Feed im Merchant Center neu oder synchronisieren Sie Ihre Shopify-App.</li><li>Prüfen Sie den restlichen Feed. Fehler aus einer Vorlage betreffen meist viele Artikel.</li></ol>
+<h2>Für Agenturen</h2>
+<p>Sie betreuen mehrere Shops? Der Agentur-Tarif prüft bis zu 50 Feeds auf neue und geänderte Bilder. Die Ergebnisliste lässt sich als CSV exportieren und direkt an den Kunden weitergeben.</p>
+{% endblock %}

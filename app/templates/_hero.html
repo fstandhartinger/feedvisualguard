@@ -1,0 +1,4 @@
+<div class="hero"><div class="wrap grid"><div class="pitch"><h1>{{ m.h1 }}</h1><p class="lead">{{ m.sub }}</p>
+{% if days %}<p class="deadline"><b>{{ days }}</b><span>{% if de %}Tage bis zur neuen Mindestgröße: ab 31. Januar 2027 verlangt Google <a href="/de/google-shopping-bildgroesse-500x500">500 × 500 px für alle Produkte</a>.{% else %}days until the new minimum size: from 31 January 2027 Google requires <a href="/google-shopping-500x500-image-requirement">500 × 500 px for all products</a>.{% endif %}</span></p>{% endif %}
+<ul class="trust">{% if de %}<li>Ohne Anmeldung, ohne Zugriff auf Ihr Merchant Center</li><li>Verarbeitung in der EU auf attestierter TEE-Hardware</li><li>Bilder werden nicht gespeichert</li>{% else %}<li>No login and no access to your Merchant Center</li><li>Processed in the EU on attested TEE hardware</li><li>Images are not stored</li>{% endif %}</ul></div>
+{% include '_tool.html' %}</div></div>

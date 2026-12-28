@@ -1,0 +1,29 @@
+[
+ {
+  "id": "overlay",
+  "file": "overlay.jpg",
+  "thumb": "overlay_t.jpg",
+  "label_en": "Sale banner",
+  "label_de": "Werbebanner",
+  "title_en": "Green ceramic amphora vase",
+  "title_de": "Grüne Amphorenvase aus Keramik"
+ },
+ {
+  "id": "title",
+  "file": "title.jpg",
+  "thumb": "title_t.jpg",
+  "label_en": "Wrong title",
+  "label_de": "Falscher Titel",
+  "title_en": "Blue ceramic mug, 300 ml",
+  "title_de": "Blaue Keramiktasse, 300 ml"
+ },
+ {
+  "id": "clean",
+  "file": "clean.jpg",
+  "thumb": "clean_t.jpg",
+  "label_en": "Clean photo",
+  "label_de": "Sauberes Foto",
+  "title_en": "Porcelain mug with fish pattern",
+  "title_de": "Porzellantasse mit Fischmotiv"
+ }
+]

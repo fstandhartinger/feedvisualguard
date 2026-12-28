@@ -1,0 +1,9 @@
+{% extends 'article.html' %}{% block body %}
+<h2>What counts as a promotional overlay</h2>
+<p>Google wants the main image to show the item and nothing else. Its <a href="{{ src }}">image requirements</a> name these elements to avoid:</p>
+<ul><li><strong>Calls to action:</strong> “Buy”, “Shop now”, “Order today”</li><li><strong>Price and shipping:</strong> “Free shipping”, prices, discounts</li><li><strong>Promotional adjectives:</strong> “Best”, “Cheap”, “Top quality”</li><li><strong>Labels:</strong> “New”, “2-piece set”, compatibility notes</li><li><strong>Watermarks</strong>, stamps and copyright symbols</li><li><strong>Added logos</strong> of the brand, maker or shop</li><li><strong>Barcodes and QR codes</strong> placed over the photo</li></ul>
+<h2>What is still allowed</h2>
+<p>Text and logos that are physically part of the product or its packaging. The brand name on a shampoo bottle is fine. The same brand name pasted into the corner of the photo is not. This is the case that simple text recognition gets wrong, so the check looks at whether the text belongs to the object.</p>
+<h2>How to fix it</h2>
+<ol><li>Find the clean original. Overlays usually come from a shop template or a marketplace export, and the untouched photo still exists.</li><li>Use that photo as <code>image_link</code>.</li><li>Move the offer into the data: <code>sale_price</code> for discounts, <code>shipping</code> for free delivery, or a promotion in Merchant Center.</li><li>Look for the same template on other products. One flagged item often means hundreds. <a href="/fix-gmc-image-disapproval">Here is the full fix, step by step</a>.</li></ol>
+{% endblock %}

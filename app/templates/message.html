@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block main %}<div class="wrap block narrow"><h1>{{ m.h1 }}</h1><p class="lead">{{ m.sub }}</p><p><a class="btn" href="{{ '/de/' if de else '/' }}">{{ 'Zum Bildprüfer' if de else 'Go to the image checker' }}</a> <a class="btn ghost" href="/login{{ '?lang=de' if de }}">{{ 'Anmelden' if de else 'Sign in' }}</a></p></div>{% endblock %}

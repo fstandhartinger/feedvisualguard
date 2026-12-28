@@ -1,0 +1,18 @@
+{% extends 'article.html' %}{% block body %}
+<h2>1. Find the reason</h2>
+<p>If an image breaks the rules, Google does not show it, and you see a notification in the diagnostics of your Merchant Center account. These are the usual reasons:</p>
+<div class="tablewrap"><table><thead><tr><th>What is wrong</th><th>What to change</th></tr></thead><tbody>
+<tr><td><strong>Promotional text, badge or watermark</strong></td><td>Use the clean original. <a href="/google-merchant-center-promotional-overlay-checker">Check for overlays</a></td></tr>
+<tr><td><strong>Image too small</strong></td><td>At least 500 × 500 px for all products from 31 January 2027. <a href="/google-shopping-500x500-image-requirement">Check your feed</a></td></tr>
+<tr><td><strong>Placeholder or generic image</strong></td><td>Add a real photo or remove the item from the feed until you have one</td></tr>
+<tr><td><strong>Border</strong></td><td>Crop it off and export again</td></tr>
+<tr><td><strong>Image cannot be crawled</strong></td><td>Allow Googlebot and Googlebot-image in robots.txt, remove logins and check the address</td></tr></tbody></table></div>
+<h2>2. Replace the image, not only the file</h2>
+<p>Save the corrected photo under a new file name and update <code>image_link</code>. That way no cache keeps serving the old version.</p>
+<h2>3. Send the feed again</h2>
+<p>Upload or refetch the feed in Merchant Center, or let your Shopify app sync the product. Then watch the item in the diagnostics.</p>
+<h2>4. Find the other affected products</h2>
+<p>Image mistakes rarely come alone, because one template or one supplier export touches many products. Paste your feed address into the tool above. It measures up to 100 images and fully checks 5 for free.</p>
+<h2>5. Keep it from coming back</h2>
+<p>Check new images before they go live. In Merchant Center you can also turn on automatic improvements, which according to <a href="{{ src }}">Google</a> can fix minor problems such as promotional overlays. The <a href="#pricing">Shop plan</a> checks new and changed images every day and emails you the ones to fix.</p>
+{% endblock %}

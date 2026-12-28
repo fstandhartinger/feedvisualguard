@@ -1,0 +1,1 @@
+<section class="wrap block faq"><h2>{{ 'Häufige Fragen' if de else 'Questions and answers' }}</h2>{% for a,b in faq %}<details{% if loop.first %} open{% endif %}><summary>{{ a }}</summary><p>{{ b }}</p></details>{% endfor %}</section>

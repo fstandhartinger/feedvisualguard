@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ m.title }}</title>
+{% if m.desc %}<meta name="description" content="{{ m.desc }}">{% endif %}
+{% if m.noindex %}<meta name="robots" content="noindex">{% else %}
+<link rel="canonical" href="{{ base }}{{ path }}">
+{% for l,u in (m.alt or {}).items() %}<link rel="alternate" hreflang="{{ l }}" href="{{ base }}{{ u }}">
+{% endfor %}
+<meta property="og:type" content="website"><meta property="og:site_name" content="FeedVisualGuard"><meta property="og:title" content="{{ m.title }}"><meta property="og:description" content="{{ m.desc }}"><meta property="og:url" content="{{ base }}{{ path }}"><meta property="og:image" content="{{ base }}/static/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="{{ 'de_DE' if de else 'en_GB' }}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{ m.title }}"><meta name="twitter:description" content="{{ m.desc }}"><meta name="twitter:image" content="{{ base }}/static/og.png">
+{% endif %}
+<meta name="theme-color" content="#f3f5f8"><link rel="icon" href="/static/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/app.css?v={{ v }}">
+{% block ld %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">{{ 'Zum Inhalt' if de else 'Skip to content' }}</a>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="{{ '/de/' if de else '/' }}"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 10V3h7M22 3h7v7M29 22v7h-7M10 29H3v-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="m10 16 4.500 4.500L22.500 12" fill="none" stroke="#2340e0" stroke-width="3.500"/></svg>FeedVisualGuard</a>
+<nav aria-label="{{ 'Hauptmenü' if de else 'Main' }}">{% for u,t in nav %}<a href="{{ u }}">{{ t }}</a>{% endfor %}
+{% set other = (m.alt or {}).get('en' if de else 'de') %}{% if other %}<a href="{{ other }}" hreflang="{{ 'en' if de else 'de' }}" lang="{{ 'en' if de else 'de' }}">{{ 'English' if de else 'Deutsch' }}</a>{% endif %}
+<a class="signin" href="/login{{ '?lang=de' if de }}">{{ 'Anmelden' if de else 'Sign in' }}</a></nav>
+</div></header>
+<main id="main">{% block main %}{% endblock %}</main>
+<footer><div class="wrap foot">
+<div><strong>FeedVisualGuard</strong><p>{{ 'Ein Angebot der productivity-boost.com Betriebs UG (haftungsbeschränkt) & Co. KG, Passau. Unabhängig von Google, Shopify und DataFeedWatch.' if de else 'A service of productivity-boost.com Betriebs UG (haftungsbeschränkt) & Co. KG, Passau, Germany. Independent of Google, Shopify and DataFeedWatch.' }}</p></div>
+<div>{% if de %}<a href="/de/google-shopping-produktbilder-pruefen">Produktbilder prüfen</a><a href="/de/google-shopping-bildgroesse-500x500">Bildgröße 500 × 500 px</a>{% else %}<a href="/google-merchant-center-promotional-overlay-checker">Promotional overlay checker</a><a href="/google-shopping-500x500-image-requirement">500 × 500 px requirement</a><a href="/fix-gmc-image-disapproval">Fix an image disapproval</a><a href="/datafeedwatch-visual-addon">Check DataFeedWatch images</a>{% endif %}</div>
+<div>{% if de %}<a href="/de/impressum">Impressum</a><a href="/de/datenschutz">Datenschutz</a><a href="/de/agb">AGB</a><a href="/de/avv">AVV</a>{% else %}<a href="/imprint">Imprint</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/dpa">DPA</a>{% endif %}<a href="mailto:info@decisionmodels.io">info@decisionmodels.io</a></div>
+</div></footer>
+<script src="/static/app.js?v={{ v }}" defer></script>
+</body></html>
