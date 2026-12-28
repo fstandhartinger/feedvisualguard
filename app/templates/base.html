@@ -17,7 +17,7 @@
 <a class="skip" href="#main">{{ 'Zum Inhalt' if de else 'Skip to content' }}</a>
 <header class="top"><div class="wrap bar">
 <a class="logo" href="{{ '/de/' if de else '/' }}"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M3 10V3h7M22 3h7v7M29 22v7h-7M10 29H3v-7" fill="none" stroke="currentColor" stroke-width="3"/><path d="m10 16 4.500 4.500L22.500 12" fill="none" stroke="#2340e0" stroke-width="3.500"/></svg>FeedVisualGuard</a>
-<nav aria-label="{{ 'Hauptmenü' if de else 'Main' }}">{% for u,t in nav %}<a href="{{ u }}">{{ t }}</a>{% endfor %}
+<nav aria-label="{{ 'Hauptmenü' if de else 'Main' }}">{% for u,t in nav %}<a{% if not loop.first %} class="x"{% endif %} href="{{ u }}">{{ t }}</a>{% endfor %}
 {% set other = (m.alt or {}).get('en' if de else 'de') %}{% if other %}<a href="{{ other }}" hreflang="{{ 'en' if de else 'de' }}" lang="{{ 'en' if de else 'de' }}">{{ 'English' if de else 'Deutsch' }}</a>{% endif %}
 <a class="signin" href="/login{{ '?lang=de' if de }}">{{ 'Anmelden' if de else 'Sign in' }}</a></nav>
 </div></header>
