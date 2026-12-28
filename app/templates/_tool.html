@@ -11,7 +11,7 @@
 <form id="p-feed" role="tabpanel" aria-labelledby="t-feed" {% if not f %}hidden{% endif %}>
 <label>{{ 'Adresse des Google-Shopping-Feeds oder Shopify-Shops' if de else 'Address of your Google Shopping feed or Shopify store' }}<input type="text" inputmode="url" name="url" placeholder="https://shop.com/google-feed.xml" autocomplete="off" required></label>
 <p class="hint">{{ 'Wir messen bis zu 100 Bilder und prüfen 5 davon vollständig.' if de else 'We measure up to 100 images and run the full check on 5 of them.' }}</p>
-<button class="btn" type="submit">{{ 'Feed kostenlos prüfen' if de else 'Check feed for free' }}</button></form>
+<button class="btn" type="submit">{{ 'Feed kostenlos prüfen' if de else 'Check feed for free' }}</button> <button class="link" type="button" id="exfeed" data-url="{{ base }}/static/samples/feed.xml">{{ 'Beispiel-Feed prüfen' if de else 'Try an example feed' }}</button></form>
 <div class="samples"><span>{{ 'Beispiel testen:' if de else 'Try an example:' }}</span>{% for s in samples %}<button type="button" data-sample="{{ s.id }}" data-title="{{ s['title_' ~ lang] }}"><img src="/static/samples/{{ s.thumb }}" width="44" height="44" alt="">{{ s['label_' ~ lang] }}</button>{% endfor %}</div>
 <div id="out" aria-live="polite"></div>
 <noscript><p class="hint">{{ 'Der Prüfer benötigt JavaScript.' if de else 'The checker needs JavaScript.' }}</p></noscript>

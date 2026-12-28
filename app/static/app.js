@@ -42,6 +42,7 @@
   ['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
   drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) fromFiles(e.dataTransfer.files); });
   tool.querySelectorAll('[data-sample]').forEach(b => b.onclick = () => { pick(0); const fd = new FormData(); fd.append('sample', b.dataset.sample); fd.append('title', b.dataset.title); images([{ fd, name: b.dataset.title, src: '/static/samples/' + b.dataset.sample + '.jpg' }]); });
+  const ex = document.getElementById('exfeed'); ex.onclick = () => { feed.querySelector('[name=url]').value = ex.dataset.url; feed.requestSubmit(); };
   feed.onsubmit = async e => {
     e.preventDefault(); busy(true); out.replaceChildren(el('div', 'wait', t.waitF)); show();
     const r = await post('/api/check-feed', new FormData(feed)); busy(false);

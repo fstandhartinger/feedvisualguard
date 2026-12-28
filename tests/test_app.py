@@ -170,5 +170,10 @@ def test_large_upload_never_touches_the_disk(c, monkeypatch):
     im = Image.effect_noise((2000, 2000), 90).convert('RGB'); b = io.BytesIO(); im.save(b, 'PNG'); assert 5_000_000 < len(b.getvalue()) < 16_000_000
     assert c.post('/api/check', files={'image': ('a.png', b.getvalue(), 'image/png')}).status_code == 200
 
+def test_example_feed(c):
+    from pathlib import Path
+    items, total, *_ = feeds.parse(Path('app/static/samples/feed.xml').read_bytes(), 250)
+    assert total == 4 and all(Path('app/static/samples/' + i['image'].rsplit('/', 1)[1]).exists() for i in items)
+
 def test_flat_colour_is_a_hint_not_a_verdict(c):
     r = c.post('/api/check', files={'image': ('a.jpg', jpg(bg='red', box=None), 'image/jpeg')}).json(); assert r['verdict'] == 'review' and 'paint' in json.dumps(r)

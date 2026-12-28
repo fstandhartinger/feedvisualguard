@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>Example feed</title><link>https://feedvisual.app.mintapis.com/</link><description>Four sample products for trying the feed check</description>
+<item><g:id>vase-01</g:id><g:title>Green ceramic amphora vase</g:title><g:link>https://feedvisual.app.mintapis.com/</g:link><g:image_link>https://feedvisual.app.mintapis.com/static/samples/overlay.jpg</g:image_link></item>
+<item><g:id>mug-02</g:id><g:title>Blue ceramic mug, 300 ml</g:title><g:link>https://feedvisual.app.mintapis.com/</g:link><g:image_link>https://feedvisual.app.mintapis.com/static/samples/title.jpg</g:image_link></item>
+<item><g:id>mug-03</g:id><g:title>Porcelain mug with fish pattern</g:title><g:link>https://feedvisual.app.mintapis.com/</g:link><g:image_link>https://feedvisual.app.mintapis.com/static/samples/clean.jpg</g:image_link></item>
+<item><g:id>mug-04</g:id><g:title>Porcelain mug with fish pattern, small photo</g:title><g:link>https://feedvisual.app.mintapis.com/</g:link><g:image_link>https://feedvisual.app.mintapis.com/static/samples/small.jpg</g:image_link></item>
+</channel></rss>
