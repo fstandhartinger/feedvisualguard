@@ -1,7 +1,7 @@
 # FeedVisualGuard
 
 Checks product images and titles against Google Merchant Center image rules before a feed is uploaded.
-Live: https://feedvisual.app.mintapis.com
+Live: https://feedvisualguard.decisionmodels.io
 
 - `app/checks.py`: measured facts (size, border, frame share) plus the visual check with `reax-1.5` from Decision Models
 - `app/feeds.py`: Google Shopping XML, CSV, TSV and Shopify product lists

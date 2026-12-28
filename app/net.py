@@ -3,7 +3,7 @@ import asyncio, ipaddress, socket
 from urllib.parse import urljoin, urlsplit
 import httpx
 
-UA = 'FeedVisualGuard/1.0 (+https://feedvisual.app.mintapis.com/bot)'
+UA = 'FeedVisualGuard/1.0 (+https://feedvisualguard.decisionmodels.io/bot)'
 
 class FetchError(ValueError):
     pass

@@ -4,7 +4,9 @@ import httpx
 from . import db
 
 PLANS = {'shop': {'env': 'STRIPE_PRICE_SHOP', 'images': 2500, 'feeds': 5, 'eur': 39}, 'agency': {'env': 'STRIPE_PRICE_AGENCY', 'images': 15000, 'feeds': 50, 'eur': 99}}
-BASE = os.getenv('PUBLIC_URL', 'https://feedvisual.app.mintapis.com')
+BASE = os.getenv('PUBLIC_URL', 'https://feedvisualguard.decisionmodels.io')
+# Older public address: pages redirect (301); API, running checkouts, files and signed-in sessions are served there directly.
+OLD_HOST = 'feedvisual.app.mintapis.com'
 
 class BillingError(ValueError): pass
 

@@ -40,10 +40,14 @@ CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' d
 
 @app.middleware('http')
 async def headers(req, nxt):
+    p = req.url.path
+    if req.headers.get('host', '').split(':')[0].lower() == billing.OLD_HOST and req.method in ('GET', 'HEAD') and not (
+            p.startswith(('/static/', '/api/', '/checkout/', '/internal/')) or p in ('/healthz', '/welcome') or ((p == '/app' or p.startswith('/app/')) and req.cookies.get('fvg_session'))):
+        return RedirectResponse(BASE + p + (f'?{req.url.query}' if req.url.query else ''), 301, {'Cache-Control': 'no-store' if p.startswith('/app') else 'public, max-age=3600'})
     n = req.headers.get('content-length')
     if req.method == 'POST' and (not (n or '').isdigit() or int(n) > 17_500_000):
         return JSONResponse({'error': texts.err(lang_of(req), 'file_too_large')}, 413 if n else 411)
-    if req.method == 'POST' and req.headers.get('origin') not in (None, BASE, 'http://testserver', os.getenv('DEV_ORIGIN')):
+    if req.method == 'POST' and req.headers.get('origin') not in (None, BASE, 'https://' + billing.OLD_HOST, 'http://testserver', os.getenv('DEV_ORIGIN')):
         return JSONResponse({'error': 'origin'}, 403)
     r = await nxt(req)
     r.headers.update({'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Strict-Transport-Security': 'max-age=31536000', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'})
@@ -61,7 +65,7 @@ BOT = re.compile(r'bot|crawl|spider|slurp|preview|curl|wget|python|httpx|headles
 def count(req, event, page=''):
     if internal(req) or BOT.search(req.headers.get('user-agent') or 'bot'): return
     ref = (urlsplit(req.headers.get('referer', '')).hostname or '')[:60]
-    if ref == urlsplit(BASE).hostname: ref = 'internal'
+    if ref in (urlsplit(BASE).hostname, billing.OLD_HOST): ref = 'internal'
     try: db.q('INSERT INTO funnel VALUES(?,?,?,?,1) ON CONFLICT(day,event,page,ref) DO UPDATE SET n=funnel.n+1', date.today().isoformat(), event, page[:80], ref)
     except Exception as e: LOG.warning('funnel %s', type(e).__name__)
 

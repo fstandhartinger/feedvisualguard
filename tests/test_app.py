@@ -177,3 +177,15 @@ def test_example_feed(c):
 
 def test_flat_colour_is_a_hint_not_a_verdict(c):
     r = c.post('/api/check', files={'image': ('a.jpg', jpg(bg='red', box=None), 'image/jpeg')}).json(); assert r['verdict'] == 'review' and 'paint' in json.dumps(r)
+
+def test_older_host_redirects_pages_but_serves_api_and_sessions(c):
+    from app import billing
+    old = {'host': billing.OLD_HOST}
+    for p in ('/', '/de/agb?x=1', '/login/abc', '/app'):
+        r = c.get(p, headers=old, follow_redirects=False); assert r.status_code == 301 and r.headers['location'] == billing.BASE + p
+    assert c.get('/healthz', headers=old, follow_redirects=False).status_code == 200
+    assert c.get('/static/samples/feed.xml', headers=old, follow_redirects=False).status_code == 200
+    assert c.get('/welcome?session_id=x', headers=old, follow_redirects=False).headers['location'] == '/login'
+    assert c.get('/app', headers=old | {'cookie': 'fvg_session=x'}, follow_redirects=False).status_code != 301
+    assert c.post('/api/check', headers=old | {'origin': 'https://' + billing.OLD_HOST}, follow_redirects=False).status_code != 403
+    assert c.post('/api/check', headers=old | {'origin': 'https://evil.example'}, follow_redirects=False).status_code == 403
