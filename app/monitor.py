@@ -13,48 +13,60 @@ def reserve(aid, limit):
 
 def refund(aid): db.q('UPDATE accounts SET used=used-1 WHERE id=? AND used>0', aid)
 
+def passing(e): return e in ('timeout', 'unreachable', 'host_not_found', 'http_429') or e.startswith('http_5')
+
 async def run(feed):
+    """Look at every image of the feed. Only new or changed images are checked and counted. An image also counts as
+    changed when the file behind the same address was replaced."""
     fid = feed['id']; acc = db.q('SELECT * FROM accounts WHERE id=?', feed['account_id']).one
     if not acc or acc['status'] != 'active': db.q("UPDATE feeds SET state='paused' WHERE id=?", fid); return
     plan = billing.PLANS[acc['plan']]; start = time.time(); first = feed['last_run'] == 0
     db.q("UPDATE feeds SET state='running',error='',done=0 WHERE id=?", fid)
-    err = ''; new_bad = []; limit_hit = False
+    err = ''; new_bad = []; limit_hit = stop = False; n = 0
     async with new_client() as c:
         try: items, total, _, _ = await feeds.load(c, feed['url'], 20000)
         except (feeds.FeedError, FetchError) as e: items, total, err = [], 0, str(e)
-        old = {r['item_id']: r['sig'] for r in db.q('SELECT item_id,sig FROM items WHERE feed_id=?', fid)}
-        seen = {i['id']: i for i in items}; todo = [i for i in seen.values() if old.get(i['id']) != sig(i)]
-        if not err:
-            db.q('UPDATE feeds SET total=? WHERE id=?', len(seen), fid)
-            db.q('UPDATE feeds SET done=? WHERE id=?', len(seen) - len(todo), fid)
+        old = {r['item_id']: r for r in db.q('SELECT item_id,sig,tag,hash,verdict FROM items WHERE feed_id=?', fid)}
+        seen = {i['id']: i for i in items}
+        if not err: db.q('UPDATE feeds SET total=? WHERE id=?', len(seen), fid)
         async def one(it):
             nonlocal limit_hit
-            if limit_hit or not db.q('SELECT 1 AS x FROM feeds WHERE id=?', fid): return
-            if not reserve(acc['id'], plan['images']): limit_hit = True; return
+            s = sig(it); o = old.get(it['id']); o = o if o and o['sig'] == s else None
+            meta = {'tag': o['tag'] if o else ''}; h = ''
             try:
                 if not it['image']: raise FetchError('no_image')
-                data, *_ = await fetch(c, it['image'], checks.MAX_FILE, 25)
+                data, *_ = await fetch(c, it['image'], checks.MAX_FILE, 25, meta=meta)
+                if data is None: return
+                h = hashlib.sha256(data).hexdigest()
+                if o and o['hash'] == h: db.q('UPDATE items SET tag=? WHERE feed_id=? AND item_id=?', meta['tag'], fid, it['id']); return
+                if not reserve(acc['id'], plan['images']): limit_hit = True; return
                 res = await checks.check(c, data, it['title'])
-            except (FetchError, checks.ImageError) as e:
-                res = {'verdict': 'fix', 'findings': [{'id': 'fetch_' + str(e), 'level': 'fix', 'p': None}]}
-                if str(e) in ('timeout', 'unreachable', 'host_not_found'): refund(acc['id'])
+            except FetchError as e:
+                if o and passing(str(e)): return  # a short outage does not replace an earlier result
+                res = {'verdict': 'fix', 'findings': [{'id': 'fetch_' + str(e), 'level': 'fix', 'p': None}]}; meta['tag'] = ''
+                if o and not o['hash']: return  # already reported as not loadable
+            except checks.ImageError as e: res = {'verdict': 'fix', 'findings': [{'id': 'fetch_' + str(e), 'level': 'fix', 'p': None}]}
             except checks.Busy: refund(acc['id']); return
             now = time.time()
-            db.q('INSERT INTO items VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(feed_id,item_id) DO UPDATE SET title=excluded.title,image=excluded.image,link=excluded.link,sig=excluded.sig,verdict=excluded.verdict,result=excluded.result,seen=excluded.seen,checked=excluded.checked',
-                 fid, it['id'], it['title'], it['image'][:2000], it['link'], sig(it), res['verdict'], json.dumps(res), now, now)
-            db.q('UPDATE feeds SET done=done+1 WHERE id=?', fid)
+            db.q('INSERT INTO items(feed_id,item_id,title,image,link,sig,verdict,result,seen,checked,tag,hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(feed_id,item_id) DO UPDATE SET title=excluded.title,image=excluded.image,link=excluded.link,sig=excluded.sig,verdict=excluded.verdict,result=excluded.result,seen=excluded.seen,checked=excluded.checked,tag=excluded.tag,hash=excluded.hash',
+                 fid, it['id'], it['title'], it['image'][:2000], it['link'], s, res['verdict'], json.dumps(res), now, now, meta['tag'], h)
             if res['verdict'] == 'fix': new_bad.append((it, res))
-        sem = asyncio.Semaphore(4)
+        sem = asyncio.Semaphore(6)
         async def lim(it):
+            nonlocal n, stop
             async with sem:
+                if stop or limit_hit: return
                 try: await one(it)
                 except Exception as e: LOG.error('item_failed %s', type(e).__name__)
-        await asyncio.gather(*(lim(i) for i in todo))
+                n += 1
+                if n % 10 == 0 and not db.q('UPDATE feeds SET done=? WHERE id=?', n, fid).count: stop = True  # feed was deleted
+        await asyncio.gather(*(lim(i) for i in seen.values()))
     if items:
         gone = [k for k in old if k not in seen]
         for k in gone: db.q('DELETE FROM items WHERE feed_id=? AND item_id=?', fid, k)
     if limit_hit: err = 'limit'
-    if not db.q("UPDATE feeds SET state='idle',error=?,last_run=?,next_run=? WHERE id=?", err, start, start + EVERY.get(feed['every'], 86400), fid).count: return
+    if not db.q("UPDATE feeds SET state='idle',error=?,done=?,last_run=?,next_run=? WHERE id=?", err, n, start, start + EVERY.get(feed['every'], 86400), fid).count:
+        db.q('DELETE FROM items WHERE feed_id=?', fid); return
     if new_bad or err or first:
         subject, body = texts.report(acc['lang'], feed, len(seen), new_bad, err, first)
         await asyncio.to_thread(mail.send, acc['email'], subject, body)

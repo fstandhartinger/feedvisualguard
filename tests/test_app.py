@@ -79,7 +79,11 @@ def test_feeds():
         assert str(e.value) == code
 
 def fake_web(monkeypatch, img=None, xml=XML):
-    async def f(client, url, *a, **k): return (xml, '', url, True) if 'feed' in url else (img or jpg(), '', url, True)
+    async def f(client, url, *a, **k):
+        if 'feed' in url: return xml, '', url, True
+        r = img() if callable(img) else img or jpg()
+        if isinstance(r, Exception): raise r
+        return r, '', url, True
     monkeypatch.setattr(feeds, 'fetch', f); monkeypatch.setattr(main, 'fetch', f); monkeypatch.setattr(monitor, 'fetch', f)
 
 def test_feed_check(c, monkeypatch):
@@ -132,3 +136,39 @@ def test_stripe_events_paged_oldest_first(monkeypatch):
     async def st(m, path, *a):
         seen.append(path); return {'data': [{'id': 'e3'}, {'id': 'e2'}], 'has_more': True} if 'starting_after' not in path else {'data': [{'id': 'e1'}], 'has_more': False}
     monkeypatch.setattr(billing, 'stripe', st); assert [e['id'] for e in asyncio.run(billing.new_events())] == ['e1', 'e2', 'e3'] and 'created[gte]=700' in seen[0] and 'e2' in seen[1]
+
+
+XML1 = b"""<rss xmlns:g="http://base.google.com/ns/1.0"><channel><item><g:id>1</g:id><title>Chair</title><g:image_link>https://x.de/1.jpg</g:image_link></item></channel></rss>"""
+
+def test_monitor_notices_replaced_file_at_same_address(c, monkeypatch):
+    sent = []; monkeypatch.setattr(monitor.mail, 'send', lambda *a: sent.append(a) or True); cur = [jpg()]; fake_web(monkeypatch, lambda: cur[0], XML1)
+    db.q("INSERT INTO accounts(id,email,plan,status,created) VALUES('r','r@r.de','shop','active',0)")
+    db.q("INSERT INTO feeds(id,account_id,url,name,state,next_run,created) VALUES('rf','r','https://x.de/feed.xml','R','test',9e12,0)")
+    def run(): asyncio.run(monitor.run(db.q("SELECT * FROM feeds WHERE id='rf'").one)); return db.q("SELECT used FROM accounts WHERE id='r'").one['used'], db.q("SELECT verdict FROM items WHERE feed_id='rf'").one['verdict'], len(sent)
+    assert run() == (1, 'pass', 1) and run() == (1, 'pass', 1), 'same file is free and silent'
+    cur[0] = jpg(frame='red'); assert run() == (2, 'fix', 2), 'same address, new file: checked again and reported'
+    assert run() == (2, 'fix', 2)
+    cur[0] = net.FetchError('timeout'); assert run() == (2, 'fix', 2), 'a short outage keeps the result'
+    cur[0] = net.FetchError('http_404'); assert run() == (2, 'fix', 3) and run() == (2, 'fix', 3), 'a missing image is reported once and not charged'
+    cur[0] = jpg(); assert run() == (3, 'pass', 3)
+    db.q("UPDATE feeds SET id='gone' WHERE id='rf'"); asyncio.run(monitor.run({**db.q("SELECT * FROM feeds WHERE id='gone'").one, 'id': 'rf'})); assert not db.q("SELECT * FROM items WHERE feed_id='rf'"), 'nothing is left of a deleted feed'
+    monitor.delete_account('r')
+
+def test_fetch_skips_download_when_version_mark_is_the_same(monkeypatch):
+    import httpx
+    async def ip(h, p): return '93.184.216.34'
+    monkeypatch.setattr(net, '_resolve', ip)
+    async def go(headers):
+        async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, content=b'abc', headers=headers))) as cl:
+            m = {'tag': ''}; a = (await net.fetch(cl, 'https://x.de/1.jpg', 99, meta=m))[0]; return a, (await net.fetch(cl, 'https://x.de/1.jpg', 99, meta=m))[0]
+    assert asyncio.run(go({'etag': '"1"'})) == (b'abc', None) and asyncio.run(go({})) == (b'abc', b'abc')
+
+def test_large_upload_never_touches_the_disk(c, monkeypatch):
+    import tempfile
+    def no(self): raise AssertionError('written to disk')
+    monkeypatch.setattr(tempfile.SpooledTemporaryFile, 'rollover', no)
+    im = Image.effect_noise((2000, 2000), 90).convert('RGB'); b = io.BytesIO(); im.save(b, 'PNG'); assert 5_000_000 < len(b.getvalue()) < 16_000_000
+    assert c.post('/api/check', files={'image': ('a.png', b.getvalue(), 'image/png')}).status_code == 200
+
+def test_flat_colour_is_a_hint_not_a_verdict(c):
+    r = c.post('/api/check', files={'image': ('a.jpg', jpg(bg='red', box=None), 'image/jpeg')}).json(); assert r['verdict'] == 'review' and 'paint' in json.dumps(r)

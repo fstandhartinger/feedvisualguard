@@ -8,6 +8,7 @@ from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.formparsers import MultiPartParser
 from . import billing, checks, db, feeds, mail, monitor, pages, texts
 from .net import FetchError, fetch, new_client, normalise
 
@@ -22,6 +23,9 @@ tpl = Jinja2Templates(directory=HERE / 'templates'); tpl.env.trim_blocks = tpl.e
 FREE_IMG, FREE_FEED, GLOBAL_DAY = 25, 6, 6000
 use = collections.Counter(); use_day = ['']
 SAMPLES = json.loads((HERE / 'static/samples/samples.json').read_text())
+
+# Uploads stay in memory. The default would write files above 1 MB to a temporary file on disk. Requests are capped at 17.5 MB below.
+MultiPartParser.spool_max_size = 20_000_000
 
 @asynccontextmanager
 async def life(app):
@@ -91,6 +95,10 @@ async def healthz():
     try: await asyncio.to_thread(db.q, 'SELECT 1 AS x')
     except Exception: return PlainTextResponse('db', 503)
     return PlainTextResponse('ok')
+
+INDEXNOW = 'ac1923d481f196a7704ff6e74fa0e17f'  # public by design: proves to search engines that the URL list comes from this site
+@app.api_route(f'/{INDEXNOW}.txt', methods=['GET', 'HEAD'])
+async def indexnow(): return PlainTextResponse(INDEXNOW)
 
 @app.api_route('/robots.txt', methods=['GET', 'HEAD'])
 async def robots(): return PlainTextResponse(f'User-agent: *\nDisallow: /app\nDisallow: /api/\nDisallow: /login\nDisallow: /checkout/\nDisallow: /welcome\n\nSitemap: {BASE}/sitemap.xml\n')

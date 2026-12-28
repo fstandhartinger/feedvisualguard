@@ -1,5 +1,5 @@
 <section class="wrap block" id="pricing"><h2>{{ 'Den ganzen Feed prüfen und im Blick behalten' if de else 'Check the whole feed and keep watching it' }}</h2>
-<p class="lead">{{ 'Jeden Tag kommen neue Bilder dazu. Der Monitor prüft neue und geänderte Bilder und meldet Probleme per E-Mail.' if de else 'New images arrive every day. The monitor checks new and changed images and emails you when something needs fixing.' }}</p>
+<p class="lead">{{ 'Jeden Tag kommen neue Bilder dazu. Der Monitor prüft neue und geänderte Bilder und meldet Probleme per E-Mail. Er erkennt auch Bilder, die unter derselben Adresse ausgetauscht wurden.' if de else 'New images arrive every day. The monitor checks new and changed images and emails you when something needs fixing. It also notices when an image is replaced at the same address.' }}</p>
 <div class="plans">
 {% for k,pl in plans.items() %}<article class="plan{{ ' main' if k == 'shop' }}"><h3>{{ {'shop':'Shop','agency':'Agentur' if de else 'Agency'}[k] }}</h3>
 <p class="price"><b>{{ (pl.eur ~ ' €') if de else ('€' ~ pl.eur) }}</b> {{ 'pro Monat, zzgl. USt.' if de else 'per month, plus VAT' }}</p>

@@ -100,7 +100,7 @@ def verdict(size, nbytes, fmt, m, probs, title):
     if min(w, h) < 500: add('size_small', 'fix', w=w, h=h)
     elif max(w, h) < 1500 and min(w, h) < 1500: add('size_ok', 'pass', w=w, h=h, low=True)
     else: add('size_ok', 'pass', w=w, h=h)
-    if m['flat']: add('single_colour', 'fix')
+    if m['flat']: add('single_colour', 'review')
     if m['border']: add('border', 'fix')
     if probs:
         o = probs['overlay']; po = 1 - o['none']; kind = max((k for k in o if k != 'none'), key=o.get)

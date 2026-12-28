@@ -36,8 +36,9 @@ def normalise(url: str) -> str:
         raise FetchError('bad_url')
     return url
 
-async def fetch(client: httpx.AsyncClient, url: str, max_bytes: int, timeout: float = 15, partial: int = 0):
-    """Return (bytes, content_type, final_url, complete). With partial>0 stop after that many bytes."""
+async def fetch(client: httpx.AsyncClient, url: str, max_bytes: int, timeout: float = 15, partial: int = 0, meta: dict | None = None):
+    """Return (bytes, content_type, final_url, complete). With partial>0 stop after that many bytes.
+    meta['tag'] is the server's version mark of a file. If it is still the same, bytes is None and nothing is downloaded."""
     url = normalise(url)
     try:
         async with asyncio.timeout(timeout):
@@ -54,6 +55,11 @@ async def fetch(client: httpx.AsyncClient, url: str, max_bytes: int, timeout: fl
                         continue
                     if r.status_code not in (200, 206):
                         raise FetchError(f'http_{r.status_code}')
+                    if meta is not None:
+                        e, l = r.headers.get('etag', ''), r.headers.get('last-modified', '')
+                        tag = '|'.join((e, l, r.headers.get('content-length', ''), url))[:600] if e or l else ''
+                        if tag and tag == meta.get('tag'): return None, '', url, True
+                        meta['tag'] = tag
                     buf = bytearray()
                     async for chunk in r.aiter_bytes(65536):
                         buf += chunk

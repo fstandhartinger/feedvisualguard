@@ -6,7 +6,7 @@ T = {
 'en': {
  'size_small': ('Image too small: {w} × {h} px', 'Google requires at least 500 × 500 px for all products from 31 January 2027.', 'Upload a larger original. 1500 × 1500 px or more is what Google recommends. Do not just upscale a small file.'),
  'size_ok': ('Size is fine: {w} × {h} px', 'Meets the 500 × 500 px minimum.', ''),
- 'single_colour': ('The image is one flat colour', 'Google does not accept a plain colour square as a product image, apart from a few paint categories.', 'Replace it with a photo of the product.'),
+ 'single_colour': ('The image is one flat colour', 'Google does not accept a plain colour square as a product image, apart from a few paint categories.', 'Replace it with a photo of the product, unless the item is a paint shade that Google allows as a colour square.'),
  'border': ('Border around the image', 'Google asks for images without a border.', 'Crop the frame off and export the image again.'),
  'overlay_ok': ('No added text, badge or watermark', '', ''),
  'overlay.promo_text': ('Promotional text on the image', 'Google does not allow promotional text such as prices, discounts or shipping claims on the main image.', 'Use the clean original photo. Put the offer into sale_price, shipping or a promotion in Merchant Center.'),
@@ -27,7 +27,7 @@ T = {
 'de': {
  'size_small': ('Bild zu klein: {w} × {h} px', 'Google verlangt ab 31. Januar 2027 für alle Produkte mindestens 500 × 500 px.', 'Laden Sie ein größeres Original hoch. Google empfiehlt 1500 × 1500 px oder mehr. Kleine Dateien nicht einfach hochrechnen.'),
  'size_ok': ('Größe passt: {w} × {h} px', 'Erfüllt das Minimum von 500 × 500 px.', ''),
- 'single_colour': ('Das Bild ist eine einzige Farbfläche', 'Google akzeptiert reine Farbflächen nicht als Produktbild, außer in wenigen Farben-Kategorien.', 'Ersetzen Sie es durch ein Foto des Produkts.'),
+ 'single_colour': ('Das Bild ist eine einzige Farbfläche', 'Google akzeptiert reine Farbflächen nicht als Produktbild, außer in wenigen Farben-Kategorien.', 'Ersetzen Sie es durch ein Foto des Produkts, falls der Artikel nicht zu diesen Farben-Kategorien gehört.'),
  'border': ('Rahmen um das Bild', 'Google möchte Bilder ohne Rahmen.', 'Schneiden Sie den Rahmen ab und exportieren Sie das Bild neu.'),
  'overlay_ok': ('Kein eingefügter Text, kein Siegel, kein Wasserzeichen', '', ''),
  'overlay.promo_text': ('Werbetext im Bild', 'Google erlaubt im Hauptbild keine Werbetexte wie Preise, Rabatte oder Versandangaben.', 'Verwenden Sie das saubere Originalfoto. Das Angebot gehört in sale_price, shipping oder eine Promotion im Merchant Center.'),
